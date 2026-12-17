@@ -1,0 +1,19 @@
+# Secrets & local runtime database
+backend/.env
+backend/storage/*.sqlite
+backend/storage/*.sqlite-wal
+backend/storage/*.sqlite-shm
+backend/vendor/
+
+# Android local build outputs
+android-companion/.gradle/
+android-companion/build/
+android-companion/app/build/
+android-companion/local.properties
+*.apk
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

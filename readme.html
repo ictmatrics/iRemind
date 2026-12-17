@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iRemind — Setup &amp; Architecture Guide</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --text: #162032;
+            --muted: #5a687f;
+            --border: #dce4f0;
+            --primary: #1a73e8;
+            --primary-soft: #e8f0fe;
+            --green: #188038;
+            --green-soft: #e6f4ea;
+            --code-bg: #0f172a;
+            --code-text: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1a73e8 0%, #1558b0 100%);
+            color: #fff;
+            padding: 44px 20px;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 2.1rem;
+        }
+        .hero p {
+            margin: 0;
+            font-size: 1.05rem;
+            opacity: 0.94;
+            max-width: 720px;
+        }
+        .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+        .pill {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        main {
+            padding: 28px 0 56px;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(22, 32, 50, 0.04);
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.35rem;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        h3 {
+            margin: 20px 0 8px;
+            font-size: 1.05rem;
+            color: var(--primary);
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 14px;
+        }
+        .piece {
+            background: #f8faff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .piece-tag {
+            display: inline-block;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .piece h4 {
+            margin: 0 0 6px;
+            font-size: 1.02rem;
+        }
+        .piece p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+        ol, ul {
+            padding-left: 22px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 14px 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+        code {
+            background: #eef2f8;
+            color: #1e293b;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 0.88em;
+        }
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin-top: 10px;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            background: #f8faff;
+        }
+        .callout {
+            background: var(--green-soft);
+            border-left: 4px solid var(--green);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 14px 0;
+            font-size: 0.94rem;
+        }
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0;
+        }
+        .flow-step {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .flow-arrow {
+            color: var(--muted);
+            font-weight: 700;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.86rem;
+            padding-bottom: 32px;
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1>iRemind</h1>
+            <p>Automated SMS appointment reminders for Google Calendar&trade;, sent directly from your own Android smartphone (visible in Google Messages) with Confirm/Cancel tracking, reusable templates, Google Maps directions, and Google Meet links.</p>
+            <div class="pills">
+                <span class="pill">PHP 8.3+ Backend</span>
+                <span class="pill">SQLite &amp; MySQL Ready</span>
+                <span class="pill">Google Calendar Add-on</span>
+                <span class="pill">Kotlin Android Companion</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>How the Three Pieces Work Together</h2>
+            <div class="flow">
+                <span class="flow-step">1. Google Calendar Sidebar</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">2. iRemind PHP Backend</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">3. Android Phone (Google Messages)</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">4. Client Confirm / Cancel Link</span>
+            </div>
+
+            <div class="grid-3">
+                <div class="piece">
+                    <span class="piece-tag">Piece 1 &bull; backend/</span>
+                    <h4>PHP 8.3 API &amp; Web App</h4>
+                    <p>Stores accounts, templates, appointments, and scheduled SMS queues. Hosts the mobile-friendly <code>/r/{token}</code> Confirm/Cancel page and owner setup dashboard.</p>
+                </div>
+                <div class="piece">
+                    <span class="piece-tag">Piece 2 &bull; calendar-addon/</span>
+                    <h4>Google Calendar Add-on</h4>
+                    <p>Google Apps Script sidebar inside Google Calendar. Auto-reads event info, attaches Google Maps &amp; Meet links, schedules multiple reminders, and syncs attendance status.</p>
+                </div>
+                <div class="piece">
+                    <span class="piece-tag">Piece 3 &bull; android-companion/</span>
+                    <h4>Android SMS Bridge App</h4>
+                    <p>Lightweight Kotlin app paired to your account. Polls due SMS reminders in the background and dispatches them via your phone's SIM so they appear right in Google Messages.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Step 1: Start the PHP Backend (<code>backend/</code>)</h2>
+            <ol>
+                <li>Open <code>backend/.env</code> and set <code>APP_URL</code> to your local URL (<code>http://localhost:8080</code>) or your public HTTPS domain (e.g., <code>https://iremind.yourdomain.com</code>) when deploying online.</li>
+                <li>SQLite (<code>backend/storage/iremind.sqlite</code>) is created and migrated automatically on first request. To use MySQL instead, switch <code>DB_CONNECTION="mysql"</code> in <code>backend/.env</code> and import <code>backend/Schema.sql</code>.</li>
+                <li>Run locally with PHP's built-in server (or point Laragon / Apache to <code>backend/public_html</code>):
+                    <pre><code>php -S 127.0.0.1:8080 -t e:\Webserver\iRemind\backend\public_html</code></pre>
+                </li>
+                <li>Open <code>http://127.0.0.1:8080</code> in your browser and create your account. Copy your <strong>API Key</strong> (<code>irm_...</code>) and <strong>Phone Pairing Code</strong> (<code>XXXX-XXXX</code>).</li>
+            </ol>
+            <div class="callout">
+                <strong>Tip:</strong> Google Apps Script requires an <strong>HTTPS</strong> URL to reach your backend. For local testing before deploying to your web host, you can expose port 8080 over HTTPS using Cloudflare Tunnel or ngrok.
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Step 2: Install the Google Calendar Add-on (<code>calendar-addon/</code>)</h2>
+            <ol>
+                <li>Go to <strong>script.google.com</strong> and create a new project named <code>iRemind</code>.</li>
+                <li>Open <strong>Project Settings</strong> and check <strong>Show "appsscript.json" manifest file in editor</strong>.</li>
+                <li>Copy all 6 files from <code>calendar-addon/</code> into the Apps Script editor:
+                    <code>appsscript.json</code>, <code>Config.gs</code>, <code>ApiClient.gs</code>, <code>EventHelper.gs</code>, <code>Cards.gs</code>, and <code>Code.gs</code>.
+                </li>
+                <li>Click <strong>Deploy &rarr; Test deployments &rarr; Install</strong> to add iRemind to your own Google Calendar sidebar right away.</li>
+                <li>Open Google Calendar, click <strong>iRemind</strong> on the right sidebar &rarr; <strong>Settings</strong>, and save your <strong>Backend URL</strong> and <strong>API Key</strong>.</li>
+            </ol>
+        </section>
+
+        <section class="card">
+            <h2>Step 3: Build &amp; Pair the Android Companion App (<code>android-companion/</code>)</h2>
+            <div class="callout">
+                <strong>No Android Studio?</strong> Push this folder to a free GitHub repository, open the <strong>Actions</strong> tab, run <strong>Build iRemind Android APK</strong>, and download <code>iRemind-SMS-Bridge-debug.apk</code> directly from the build artifacts (takes ~2 minutes).
+            </div>
+            <ol>
+                <li>Either download <code>iRemind-SMS-Bridge-debug.apk</code> from GitHub Actions, or open <code>e:\Webserver\iRemind\android-companion</code> in <strong>Android Studio</strong> and build a debug APK.</li>
+                <li>Install the APK on your Android smartphone (allow "Install unknown apps" if prompted).</li>
+                <li>Grant <strong>SMS</strong> and <strong>Notifications</strong> permissions when prompted.</li>
+                <li>Enter your <strong>iRemind Backend URL</strong> and the <strong>8-character Pairing Code</strong> from the dashboard (or Calendar sidebar), then tap <strong>Pair This Phone</strong>.</li>
+                <li>Leave the <strong>SMS Relay</strong> active. Due reminders are polled every 30 seconds, sent through your phone's SIM, and appear automatically in <strong>Google Messages</strong>.</li>
+            </ol>
+        </section>
+
+        <section class="card">
+            <h2>SMS Template Placeholders</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Placeholder</th>
+                        <th>Replaced With</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>{{sender_name}}</code></td><td>Your business / sender label</td></tr>
+                    <tr><td><code>{{client_name}}</code></td><td>Client's name</td></tr>
+                    <tr><td><code>{{event_title}}</code></td><td>Google Calendar appointment title</td></tr>
+                    <tr><td><code>{{date}}</code></td><td>Formatted appointment date (in event timezone)</td></tr>
+                    <tr><td><code>{{time}}</code></td><td>Formatted appointment time (in event timezone)</td></tr>
+                    <tr><td><code>{{location}}</code></td><td>Event address or location text</td></tr>
+                    <tr><td><code>{{maps_link}}</code></td><td>Auto-generated Google Maps navigation link</td></tr>
+                    <tr><td><code>{{video_link}}</code></td><td>Google Meet / video conference link</td></tr>
+                    <tr><td><code>{{instructions}}</code></td><td>Special instructions entered in the sidebar</td></tr>
+                    <tr><td><code>{{rsvp_link}}</code></td><td>Unique client Confirm / Cancel attendance link</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>API Endpoints Reference</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method &amp; Path</th>
+                        <th>Auth</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>GET /api/health</code></td><td>Public</td><td>Health check</td></tr>
+                    <tr><td><code>GET /r/{token}</code> &amp; <code>POST /r/{token}</code></td><td>Public</td><td>Client Confirm / Cancel attendance page</td></tr>
+                    <tr><td><code>GET /api/calendar/me</code></td><td>Bearer API Key</td><td>User profile, templates, paired phone status</td></tr>
+                    <tr><td><code>POST /api/calendar/reminders</code></td><td>Bearer API Key</td><td>Upsert event &amp; schedule one or more SMS reminders</td></tr>
+                    <tr><td><code>DELETE /api/calendar/reminders/{id}</code></td><td>Bearer API Key</td><td>Cancel a scheduled reminder</td></tr>
+                    <tr><td><code>GET/POST/DELETE /api/calendar/templates</code></td><td>Bearer API Key</td><td>Manage reusable SMS templates</td></tr>
+                    <tr><td><code>POST /api/device/pair</code></td><td>Pairing Code</td><td>Pair Android phone &amp; issue device token</td></tr>
+                    <tr><td><code>GET /api/device/poll</code></td><td>Bearer Device Token</td><td>Claim due SMS reminders for phone to send</td></tr>
+                    <tr><td><code>POST /api/device/ack</code></td><td>Bearer Device Token</td><td>Report <code>sent</code> or <code>failed</code> status from phone</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>Run Verification Tests</h2>
+            <p>Verify the full backend lifecycle (account creation, template rendering, multi-reminder scheduling, phone pairing, due-SMS claiming, and Confirm/Cancel auto-cancellation):</p>
+            <pre><code>php e:\Webserver\iRemind\backend\tests\smoke_test.php</code></pre>
+        </section>
+    </main>
+
+    <footer>
+        iRemind &bull; Multi-tenant ready for Google Workspace Marketplace
+    </footer>
+</body>
+</html>
